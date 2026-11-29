@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Living ASCII Art - Interactive Dynamic Visualizer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
     <div id="app">
         <!-- Background Canvas -->
@@ -33,13 +37,13 @@
 
             <div class="quick-actions">
                 <button id="btn-burst" class="action-btn" title="Disperse characters with a blast (Space or Click)">
-                    <span class="icon">💥</span> Disperse
+                    <span class="icon">💥</span><span class="btn-text">Disperse</span>
                 </button>
                 <button id="btn-pause" class="action-btn" title="Pause / Resume animation">
-                    <span class="icon">⏸</span> Pause
+                    <span class="icon">⏸</span><span class="btn-text">Pause</span>
                 </button>
                 <button id="btn-snapshot" class="action-btn" title="Capture and save high-res image">
-                    <span class="icon">📸</span> Snapshot
+                    <span class="icon">📸</span><span class="btn-text">Snapshot</span>
                 </button>
                 <button id="btn-toggle-hud" class="action-btn icon-only" title="Toggle control panel (H)">
                     ⚙
@@ -47,8 +51,12 @@
             </div>
         </header>
 
+        <!-- Mobile Backdrop Overlay -->
+        <div id="panel-backdrop" class="panel-backdrop"></div>
+
         <!-- Collapsible Control Panel / Dock -->
-        <aside id="controls-panel" class="controls-panel">
+        <aside id="controls-panel" class="controls-panel collapsed">
+            <div class="drag-handle-bar"></div>
             <div class="panel-header">
                 <h2>Parameters & Effects</h2>
                 <button id="btn-close-panel" class="close-btn" title="Hide (H)">✕</button>
@@ -86,7 +94,8 @@
                     <label class="group-title" for="charset-select">Character Ramp</label>
                     <div class="select-wrapper">
                         <select id="charset-select">
-                            <option value="detailed">Detailed Ramp ( .'`^",:;Il!i><~+_-?][}{1)(|\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$)</option>
+                            <option value="detailed">Detailed Ramp ( .'`^",:;Il!i><~+_-?][}{1)(|\
+                                    /tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$)</option>
                             <option value="standard" selected>Classic Density ( .:-=+*#%@)</option>
                             <option value="blocks">Blocks & Shading ( ░▒▓█)</option>
                             <option value="matrix">Matrix Code ( 0123456789ABCDEF$#*+-)</option>
@@ -99,7 +108,7 @@
                 <!-- Sliders Section -->
                 <div class="control-group">
                     <label class="group-title">Grid & Detail</label>
-                    
+
                     <div class="slider-row">
                         <div class="slider-label">
                             <span>Resolution / Cell Size</span>
@@ -157,7 +166,7 @@
                 <!-- Interactive Mouse Physics -->
                 <div class="control-group">
                     <label class="group-title">Mouse Interaction</label>
-                    
+
                     <div class="radio-pills">
                         <label class="radio-pill">
                             <input type="radio" name="mouse-mode" value="repel" checked>
@@ -193,7 +202,7 @@
                 <!-- Shaders & Post-processing -->
                 <div class="control-group">
                     <label class="group-title">Atmosphere & Post-Processing</label>
-                    
+
                     <div class="toggle-row">
                         <span>Digital Glow / Bloom</span>
                         <label class="switch">
@@ -228,10 +237,12 @@
 
         <!-- Help / Quick Hint Overlay -->
         <div class="hints-banner">
-            <span>💡 <strong>Interact:</strong> Move your mouse or click to disturb characters. Press <kbd>Space</kbd> to disperse, <kbd>H</kbd> to toggle controls, <kbd>P</kbd> to pause.</span>
+            <span id="hints-content">💡 <strong>Interact:</strong> Move your mouse or click to disturb characters. Press
+                <kbd>Space</kbd> to disperse, <kbd>H</kbd> to toggle controls, <kbd>P</kbd> to pause.</span>
         </div>
     </div>
 
     <script src="script.js"></script>
 </body>
+
 </html>

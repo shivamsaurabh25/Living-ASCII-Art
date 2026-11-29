@@ -45,6 +45,8 @@
     const sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
     const crtOverlay = document.getElementById('crt-overlay');
     const controlsPanel = document.getElementById('controls-panel');
+    const panelBackdrop = document.getElementById('panel-backdrop');
+    const hintsContent = document.getElementById('hints-content');
     const fpsBadge = document.getElementById('fps-badge');
     const dropZone = document.getElementById('drop-zone');
     const fileInput = document.getElementById('image-upload');
@@ -306,11 +308,12 @@
         const viewW = rect.width || window.innerWidth || 800;
         const viewH = rect.height || window.innerHeight || 600;
 
-        // Calculate aspect ratio fit with padding
-        const padX = 40;
-        const padY = 60;
-        const maxW = Math.max(200, viewW - padX * 2);
-        const maxH = Math.max(200, viewH - padY * 2);
+        // Dynamic responsive padding: on narrow mobile screens, use tight margins to maximize art visibility
+        const isMobile = viewW < 640;
+        const padX = isMobile ? Math.max(8, Math.round(viewW * 0.03)) : 40;
+        const padY = isMobile ? Math.max(48, Math.round(viewH * 0.07)) : 60;
+        const maxW = Math.max(120, viewW - padX * 2);
+        const maxH = Math.max(120, viewH - padY * 2);
 
         const imgAspect = img.naturalWidth / img.naturalHeight;
         let targetW = maxW;
@@ -540,12 +543,13 @@
         // Touch Interaction for mobile/touch screens
         canvas.addEventListener('touchmove', (e) => {
             if (e.touches.length > 0) {
+                e.preventDefault();
                 const rect = canvas.getBoundingClientRect();
                 mouse.x = e.touches[0].clientX - rect.left;
                 mouse.y = e.touches[0].clientY - rect.top;
                 mouse.isActive = true;
             }
-        }, { passive: true });
+        }, { passive: false });
 
         canvas.addEventListener('touchstart', (e) => {
             if (e.touches.length > 0) {
@@ -571,16 +575,26 @@
         btnPause.addEventListener('click', () => {
             state.isPaused = !state.isPaused;
             btnPause.innerHTML = state.isPaused 
-                ? '<span class="icon">▶</span> Play' 
-                : '<span class="icon">⏸</span> Pause';
+                ? '<span class="icon">▶</span><span class="btn-text">Play</span>' 
+                : '<span class="icon">⏸</span><span class="btn-text">Pause</span>';
         });
 
-        const togglePanel = () => {
-            controlsPanel.classList.toggle('collapsed');
+        const togglePanel = (forceState) => {
+            const isCollapsed = typeof forceState === 'boolean' 
+                ? forceState 
+                : !controlsPanel.classList.contains('collapsed');
+            
+            controlsPanel.classList.toggle('collapsed', isCollapsed);
+            if (panelBackdrop) {
+                panelBackdrop.classList.toggle('active', !isCollapsed);
+            }
         };
 
-        btnToggleHud.addEventListener('click', togglePanel);
-        btnClosePanel.addEventListener('click', togglePanel);
+        btnToggleHud.addEventListener('click', () => togglePanel());
+        btnClosePanel.addEventListener('click', () => togglePanel(true));
+        if (panelBackdrop) {
+            panelBackdrop.addEventListener('click', () => togglePanel(true));
+        }
 
         // Keyboard Shortcuts
         window.addEventListener('keydown', (e) => {
@@ -782,9 +796,22 @@
      * Initialization Entry Point
      */
     function init() {
+        // Adjust default cell size slightly on small screens for optimal density
+        if (window.innerWidth < 500) {
+            state.cellSize = 6;
+            if (sliderCellSize) sliderCellSize.value = 6;
+            if (valCellSize) valCellSize.textContent = '6px';
+        }
+
+        // Detect touch capability and adjust helper text
+        const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+        if (isTouchDevice && hintsContent) {
+            hintsContent.innerHTML = '💡 <strong>Touch & drag</strong> to disturb • <strong>Tap</strong> to blast • Tap <strong>⚙</strong> for controls';
+        }
+
         resizeCanvas();
         setupEventListeners();
-        loadImage(state.imageSrc, 'Shivam.jpg');
+        loadImage(state.imageSrc, state.imageSrc);
         requestAnimationFrame(render);
     }
 

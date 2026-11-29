@@ -57,6 +57,7 @@ body, html {
     display: block;
     cursor: crosshair;
     image-rendering: pixelated;
+    touch-action: none;
 }
 
 /* Overlays */
@@ -204,8 +205,36 @@ body, html {
     overflow: hidden;
 }
 
+/* Mobile Backdrop */
+.panel-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 28;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.panel-backdrop.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.drag-handle-bar {
+    display: none;
+    width: 40px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 2px;
+    margin: 10px auto 0 auto;
+    cursor: grab;
+}
+
 .controls-panel.collapsed {
-    transform: translateX(360px);
+    transform: translateX(calc(100% + 40px));
     opacity: 0;
     pointer-events: none;
 }
@@ -565,13 +594,164 @@ input:checked + .slider-toggle:before {
     50% { opacity: 1; transform: scale(1.1); filter: drop-shadow(0 0 12px var(--accent-cyan)); }
 }
 
-/* Responsive adjustments */
+/* Responsive Adjustments & Mobile Optimization */
 @media (max-width: 768px) {
-    .controls-panel {
-        width: calc(100vw - 32px);
-        right: 16px;
-        top: 70px;
+    .top-bar {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        gap: 8px;
     }
+
+    .brand {
+        padding: 6px 12px;
+        gap: 8px;
+        border-radius: 12px;
+    }
+
+    .brand-icon {
+        font-size: 16px;
+    }
+
+    .brand-text h1 {
+        font-size: 13px;
+    }
+
+    .quick-actions {
+        gap: 6px;
+    }
+
+    .action-btn {
+        padding: 8px 10px;
+        font-size: 12px;
+        gap: 4px;
+        border-radius: 10px;
+    }
+
+    .drag-handle-bar {
+        display: block;
+    }
+
+    /* Transform panel into a mobile bottom sheet */
+    .controls-panel {
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        max-height: 82vh;
+        border-radius: 22px 22px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.7);
+        z-index: 35;
+        transform: translateY(0);
+        transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+
+    .controls-panel.collapsed {
+        transform: translateY(105%);
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .panel-header {
+        padding: 12px 18px 10px;
+    }
+
+    .panel-content {
+        padding: 10px 18px max(24px, env(safe-area-inset-bottom));
+        max-height: calc(82vh - 65px);
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Hints banner on tablets/medium screens */
+    .hints-banner {
+        bottom: 12px;
+        font-size: 11px;
+        padding: 6px 14px;
+        max-width: 90vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+@media (max-width: 540px) {
+    .top-bar {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+    }
+
+    .brand-text .badge {
+        display: none;
+    }
+
+    .action-btn {
+        padding: 8px 9px;
+        min-width: 36px;
+        justify-content: center;
+    }
+
+    /* Hide text labels on small mobile screens to keep buttons compact */
+    .action-btn .btn-text {
+        display: none;
+    }
+
+    .preset-chips {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+    }
+
+    .chip {
+        padding: 9px 8px;
+        font-size: 11px;
+    }
+
+    .hints-banner {
+        font-size: 10px;
+        padding: 5px 12px;
+        bottom: 8px;
+        white-space: normal;
+        text-align: center;
+        max-width: 95vw;
+        border-radius: 18px;
+    }
+}
+
+/* Mobile Landscape Support */
+@media (max-height: 520px) and (orientation: landscape) {
+    .top-bar {
+        top: 6px;
+        left: 10px;
+        right: 10px;
+    }
+
+    .controls-panel {
+        top: 10px;
+        bottom: 10px;
+        right: 10px;
+        left: auto;
+        width: 320px;
+        max-height: calc(100vh - 20px);
+        border-radius: 14px;
+        border: 1px solid var(--panel-border);
+        transform: translateX(0);
+        padding-bottom: 0;
+    }
+
+    .controls-panel.collapsed {
+        transform: translateX(calc(100% + 20px));
+    }
+
+    .drag-handle-bar {
+        display: none;
+    }
+
     .hints-banner {
         display: none;
     }
