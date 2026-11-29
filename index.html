@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Living ASCII Art - Interactive Dynamic Visualizer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Background Canvas -->
+        <div class="canvas-wrapper">
+            <canvas id="ascii-canvas"></canvas>
+            <div id="crt-overlay" class="crt-overlay hidden"></div>
+            <div id="vignette-overlay" class="vignette-overlay"></div>
+        </div>
+
+        <!-- Hidden canvas for image data sampling -->
+        <canvas id="sample-canvas" style="display: none;"></canvas>
+
+        <!-- Floating UI / Controls -->
+        <header class="top-bar">
+            <div class="brand">
+                <span class="brand-icon">⟁</span>
+                <div class="brand-text">
+                    <h1>Living ASCII</h1>
+                    <span class="badge" id="fps-badge">60 FPS</span>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <button id="btn-burst" class="action-btn" title="Disperse characters with a blast (Space or Click)">
+                    <span class="icon">💥</span> Disperse
+                </button>
+                <button id="btn-pause" class="action-btn" title="Pause / Resume animation">
+                    <span class="icon">⏸</span> Pause
+                </button>
+                <button id="btn-snapshot" class="action-btn" title="Capture and save high-res image">
+                    <span class="icon">📸</span> Snapshot
+                </button>
+                <button id="btn-toggle-hud" class="action-btn icon-only" title="Toggle control panel (H)">
+                    ⚙
+                </button>
+            </div>
+        </header>
+
+        <!-- Collapsible Control Panel / Dock -->
+        <aside id="controls-panel" class="controls-panel">
+            <div class="panel-header">
+                <h2>Parameters & Effects</h2>
+                <button id="btn-close-panel" class="close-btn" title="Hide (H)">✕</button>
+            </div>
+
+            <div class="panel-content">
+                <!-- Image Source Selection -->
+                <div class="control-group">
+                    <label class="group-title">Source Image</label>
+                    <div class="file-upload-box" id="drop-zone">
+                        <input type="file" id="image-upload" accept="image/*" class="file-input">
+                        <label for="image-upload" class="upload-label">
+                            <span class="upload-icon">📁</span>
+                            <span id="current-image-name" class="upload-text">Shivam.jpg (Loaded)</span>
+                            <span class="upload-sub">Click or drag & drop new image</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Color Palette -->
+                <div class="control-group">
+                    <label class="group-title">Color Theme</label>
+                    <div class="preset-chips">
+                        <button class="chip active" data-color="original">Original Colors</button>
+                        <button class="chip" data-color="matrix">Matrix Green</button>
+                        <button class="chip" data-color="cyberpunk">Cyberpunk Neon</button>
+                        <button class="chip" data-color="amber">Amber CRT</button>
+                        <button class="chip" data-color="ghost">Ethereal Cyan</button>
+                        <button class="chip" data-color="mono">Monochrome White</button>
+                    </div>
+                </div>
+
+                <!-- Character Set -->
+                <div class="control-group">
+                    <label class="group-title" for="charset-select">Character Ramp</label>
+                    <div class="select-wrapper">
+                        <select id="charset-select">
+                            <option value="detailed">Detailed Ramp ( .'`^",:;Il!i><~+_-?][}{1)(|\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$)</option>
+                            <option value="standard" selected>Classic Density ( .:-=+*#%@)</option>
+                            <option value="blocks">Blocks & Shading ( ░▒▓█)</option>
+                            <option value="matrix">Matrix Code ( 0123456789ABCDEF$#*+-)</option>
+                            <option value="binary">Binary ( 01)</option>
+                            <option value="minimal">Minimal Dots ( ·•●█)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Sliders Section -->
+                <div class="control-group">
+                    <label class="group-title">Grid & Detail</label>
+                    
+                    <div class="slider-row">
+                        <div class="slider-label">
+                            <span>Resolution / Cell Size</span>
+                            <span class="slider-val" id="val-cell-size">7px</span>
+                        </div>
+                        <input type="range" id="slider-cell-size" min="4" max="16" step="1" value="7">
+                    </div>
+
+                    <div class="slider-row">
+                        <div class="slider-label">
+                            <span>Contrast</span>
+                            <span class="slider-val" id="val-contrast">1.2x</span>
+                        </div>
+                        <input type="range" id="slider-contrast" min="0.5" max="2.5" step="0.1" value="1.2">
+                    </div>
+
+                    <div class="slider-row">
+                        <div class="slider-label">
+                            <span>Brightness</span>
+                            <span class="slider-val" id="val-brightness">1.0x</span>
+                        </div>
+                        <input type="range" id="slider-brightness" min="0.2" max="2.0" step="0.05" value="1.0">
+                    </div>
+                </div>
+
+                <!-- Living & Fluid Physics Controls -->
+                <div class="control-group">
+                    <label class="group-title">Living Dynamics</label>
+
+                    <div class="slider-row">
+                        <div class="slider-label">
+                            <span>Breathing Wave</span>
+                            <span class="slider-val" id="val-wave">5px</span>
+                        </div>
+                        <input type="range" id="slider-wave" min="0" max="15" step="0.5" value="5">
+                    </div>
+
+                    <div class="slider-row">
+                        <div class="slider-label">
+                            <span>Wave Frequency / Speed</span>
+                            <span class="slider-val" id="val-wave-speed">1.0x</span>
+                        </div>
+                        <input type="range" id="slider-wave-speed" min="0.1" max="3.0" step="0.1" value="1.0">
+                    </div>
+
+                    <div class="slider-row">
+                        <div class="slider-label">
+                            <span>Glyph Shimmer / Mutation</span>
+                            <span class="slider-val" id="val-shimmer">Medium</span>
+                        </div>
+                        <input type="range" id="slider-shimmer" min="0" max="100" step="5" value="35">
+                    </div>
+                </div>
+
+                <!-- Interactive Mouse Physics -->
+                <div class="control-group">
+                    <label class="group-title">Mouse Interaction</label>
+                    
+                    <div class="radio-pills">
+                        <label class="radio-pill">
+                            <input type="radio" name="mouse-mode" value="repel" checked>
+                            <span>Repel</span>
+                        </label>
+                        <label class="radio-pill">
+                            <input type="radio" name="mouse-mode" value="attract">
+                            <span>Attract</span>
+                        </label>
+                        <label class="radio-pill">
+                            <input type="radio" name="mouse-mode" value="swirl">
+                            <span>Vortex / Swirl</span>
+                        </label>
+                    </div>
+
+                    <div class="slider-row">
+                        <div class="slider-label">
+                            <span>Radius</span>
+                            <span class="slider-val" id="val-mouse-radius">120px</span>
+                        </div>
+                        <input type="range" id="slider-mouse-radius" min="40" max="300" step="10" value="120">
+                    </div>
+
+                    <div class="slider-row">
+                        <div class="slider-label">
+                            <span>Force / Spring Stiffness</span>
+                            <span class="slider-val" id="val-mouse-force">1.2</span>
+                        </div>
+                        <input type="range" id="slider-mouse-force" min="0.2" max="3.0" step="0.1" value="1.2">
+                    </div>
+                </div>
+
+                <!-- Shaders & Post-processing -->
+                <div class="control-group">
+                    <label class="group-title">Atmosphere & Post-Processing</label>
+                    
+                    <div class="toggle-row">
+                        <span>Digital Glow / Bloom</span>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-glow" checked>
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-row">
+                        <span>CRT Scanlines</span>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-crt">
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-row">
+                        <span>Invert Luminance</span>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-invert">
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Reset Settings -->
+                <div class="control-actions">
+                    <button id="btn-reset-params" class="secondary-btn">Reset Defaults</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Help / Quick Hint Overlay -->
+        <div class="hints-banner">
+            <span>💡 <strong>Interact:</strong> Move your mouse or click to disturb characters. Press <kbd>Space</kbd> to disperse, <kbd>H</kbd> to toggle controls, <kbd>P</kbd> to pause.</span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
